@@ -1,0 +1,5 @@
+*.exe
+*.pdb
+Thumbs.db
+desktop.ini
+debug.txt

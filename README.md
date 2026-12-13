@@ -11,6 +11,7 @@ It isn't a screen capture or a web wrapper. It's the live Outlook app, positione
 - **Fits the tab exactly.** Outlook is sized and placed over the page area, next to Firefox's vertical tab sidebar.
 - **Behaves like a tab.** Select the tab to show and focus Outlook. Select any other tab to minimize it.
 - **Follows the window.** Moving, resizing, maximizing and moving between monitors (including ones with different scaling) all keep Outlook in place.
+- **Window shortcuts move Firefox.** While Outlook is focused on its tab, Win+Arrow shortcuts maximize, restore, snap or move Firefox to another monitor, with Outlook following.
 - **Minimizes and closes with Firefox.** Minimizing Firefox minimizes Outlook. Closing the Firefox window closes Outlook and stops the helper.
 - **Launches Outlook if needed.** If Outlook isn't running, selecting the tab starts it and docks it once it opens.
 - **Optional pinned tab styling.** A `userChrome.css` that makes pinned tabs in the vertical sidebar look like normal tabs, with their title and a small 📌, and removes the resize bar between pinned and normal tabs.
@@ -69,12 +70,14 @@ olk: link handler (registry) ──► launch-outlook.vbs ──► focus-outloo
 
 - Select the pinned **Outlook** tab to bring up Outlook. Select another tab to minimize it.
 - While you're on the Outlook tab, clicking Firefox's title bar or toolbar hands focus back to Outlook after a short delay. Switch tabs first if you need the address bar.
+- While Outlook is focused on its tab, use **Ctrl+Win+Arrow** to snap or move Firefox (Up maximizes, Down restores or minimizes, Left/Right snap to half the screen, and repeating Left/Right moves to the next monitor). Add Shift to move Firefox to another monitor without resizing it.
 - To rebuild after editing the helper, run `helper\build.bat`. It stops the running helper first.
 
 ## Known issues
 
-- Dragging Firefox out of maximized mode while on the Outlook tab can interrupt the drag once before it moves freely.
-- Windows snap shortcuts (Win+Arrow) act on Outlook instead of Firefox while Outlook has focus.
+- On the Outlook tab, plain Win+Arrow snaps Firefox correctly but also opens the Start menu when you release Win. Use Ctrl+Win+Arrow instead.
+- The helper's own snapping doesn't include Windows' quarter-screen snaps, Snap Assist or snap groups.
+- To handle Win+Arrow, the helper watches the keyboard system-wide. It only acts on Win+Arrow while Outlook is docked and focused, but some antivirus tools may flag this behavior.
 - The minimize and restore animation plays when switching tabs. Windows only lets an app turn this off for itself, so the only fix is the system-wide setting: run `SystemPropertiesPerformance` and untick **Animate windows when minimizing and maximizing**.
 - Outlook has a minimum width, so in a very narrow Firefox window it can extend past the page area.
 
@@ -86,6 +89,7 @@ olk: link handler (registry) ──► launch-outlook.vbs ──► focus-outloo
 | Nothing happens when selecting the tab | Re-run `helper\install.bat`, then reload the pinned tab and allow the `olk:` link again. |
 | Outlook pops back up when you minimize it | Check the occlusion setting in Firefox setup step 1 is `false`, then fully restart Firefox. |
 | `build.bat` shows errors | Make sure `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` exists. |
+| Need to see what the helper is doing | Create an empty `debug.txt` in the `helper` folder and restart the helper. It logs to `%TEMP%\olk-dock.log`. Delete `debug.txt` to turn logging off. |
 
 ## Uninstall
 

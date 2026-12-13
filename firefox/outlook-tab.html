@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Outlook</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230078d4'/><text x='8' y='12' font-size='11' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>O</text></svg>">
+<style>
+body { font-family: sans-serif; display: flex; height: 100vh; margin: 0; align-items: center; justify-content: center; background: #f3f2f1; }
+button { font-size: 18px; padding: 14px 28px; border: 0; border-radius: 6px; background: #0078d4; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+<button id="btn">Open Outlook</button>
+<script>
+var last = 0;
+var t = null;
+
+function go(cmd) { window.location.href = "olk:" + cmd; }
+
+function show() {
+  var now = Date.now();
+  if (now - last < 300) return;
+  last = now;
+  var d = window.devicePixelRatio;
+  go("show/" + Math.round(window.innerWidth * d) + "/" + Math.round(window.innerHeight * d));
+}
+
+document.getElementById("btn").onclick = function() { last = 0; show(); };
+
+document.addEventListener("visibilitychange", function() {
+  if (document.visibilityState == "visible") show();
+  else go("hide");
+});
+
+window.addEventListener("resize", function() {
+  clearTimeout(t);
+  t = setTimeout(function() {
+    if (document.visibilityState == "visible") { last = 0; show(); }
+  }, 300);
+});
+
+// moving to a monitor with different scaling doesnt always fire resize, so check now and then
+var lastSize = "";
+setInterval(function() {
+  if (document.visibilityState != "visible") return;
+  var d = window.devicePixelRatio;
+  var now = Math.round(window.innerWidth * d) + "x" + Math.round(window.innerHeight * d);
+  if (lastSize && now != lastSize) { last = 0; show(); }
+  lastSize = now;
+}, 1000);
+</script>
+</body>
+</html>
